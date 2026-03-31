@@ -1554,6 +1554,11 @@ def _filter_changes_by_tolerance(diffs: Dict[str, DiffSection], tolerances: Dict
                             if tol > 0 and abs(v1_f - v2_f) <= tol:
                                 fields_within_tolerance.add(i)
                                 field_within_tol = True
+                        elif i == 4:  # Width
+                            tol = tolerances.get("SUBCATCHMENT_WIDTH", 0)
+                            if tol > 0 and abs(v1_f - v2_f) <= tol:
+                                fields_within_tolerance.add(i)
+                                field_within_tol = True
 
                     if field_within_tol:
                         continue  # Skip this field, it's within tolerance

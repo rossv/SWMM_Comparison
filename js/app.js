@@ -102,6 +102,7 @@ document.getElementById('runCompareFromModal').addEventListener('click', async (
     "JUNCTION_DEPTH": parseFloat(document.getElementById('tol_junction_depth').value) || 0,
     "CONDUIT_ROUGHNESS": parseFloat(document.getElementById('tol_conduit_roughness').value) || 0,
     "SUBCATCHMENT_AREA": parseFloat(document.getElementById('tol_subcatch_area').value) || 0,
+    "SUBCATCHMENT_WIDTH": parseFloat(document.getElementById('tol_subcatch_width').value) || 0,
   };
 
   state.FILES.f1Name = f1.name;
