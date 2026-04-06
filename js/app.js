@@ -140,3 +140,42 @@ window.closeCompareModal = closeCompareModal;
 
 document.addEventListener('DOMContentLoaded', makeResizable);
 
+// --- Parent window integration (for iframe embedding) ---
+// Allows a parent page to send files via postMessage to auto-run a comparison.
+// Message format: { type: 'compare-files', file1: string, file2: string,
+//                   name1: string, name2: string, tolerances?: object }
+window.addEventListener('message', (ev) => {
+  if (ev.data?.type !== 'compare-files') return;
+  const { file1, file2, name1, name2, tolerances } = ev.data;
+  if (!file1 || !file2) return;
+
+  const enc = new TextEncoder();
+  const b1 = enc.encode(file1).buffer;
+  const b2 = enc.encode(file2).buffer;
+
+  state.FILES.f1Name = name1 || 'Original.inp';
+  state.FILES.f2Name = name2 || 'Updated.inp';
+  state.FILES.f1Bytes = b1;
+  state.FILES.f2Bytes = b2;
+
+  // Update filename display
+  document.getElementById('f1-name').textContent = state.FILES.f1Name;
+  document.getElementById('f2-name').textContent = state.FILES.f2Name;
+
+  const tol = tolerances || {};
+  setStatus("Running comparison (from parent)…");
+  worker.postMessage({
+    type: "compare",
+    file1: b1,
+    file2: b2,
+    tolerances: {
+      CONDUIT_LENGTH: tol.CONDUIT_LENGTH || 0,
+      CONDUIT_OFFSET: tol.CONDUIT_OFFSET || 0,
+      JUNCTION_INVERT: tol.JUNCTION_INVERT || 0,
+      JUNCTION_DEPTH: tol.JUNCTION_DEPTH || 0,
+      CONDUIT_ROUGHNESS: tol.CONDUIT_ROUGHNESS || 0,
+      SUBCATCHMENT_AREA: tol.SUBCATCHMENT_AREA || 0,
+      SUBCATCHMENT_WIDTH: tol.SUBCATCHMENT_WIDTH || 0,
+    }
+  });
+});
