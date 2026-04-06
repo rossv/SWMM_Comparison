@@ -1171,6 +1171,13 @@ export async function exportToExcel() {
   setStatus("Generating Excel file...");
   await new Promise(resolve => setTimeout(resolve, 50));
 
+  const EXCEL_MAX_CELL_LENGTH = 32767;
+  const truncateCell = (val) => {
+    if (val == null) return "";
+    const s = String(val);
+    return s.length > EXCEL_MAX_CELL_LENGTH ? s.substring(0, EXCEL_MAX_CELL_LENGTH - 15) + "... [TRUNCATED]" : s;
+  };
+
   const wb = XLSX.utils.book_new();
   const { diffs, headers, tolerances, warnings } = state.LAST.json;
 
@@ -1259,9 +1266,9 @@ export async function exportToExcel() {
           const ov = r.valsOld[i] || "";
           const nv = r.valsNew[i] || "";
 
-          if (r.type === "Added") row.push(nv);
-          else if (r.type === "Removed") row.push(ov);
-          else row.push((ov === nv) ? nv : `${ov} -> ${nv}`);
+          if (r.type === "Added") row.push(truncateCell(nv));
+          else if (r.type === "Removed") row.push(truncateCell(ov));
+          else row.push(truncateCell((ov === nv) ? nv : `${ov} -> ${nv}`));
         }
         sheetData.push(row);
       });
@@ -1298,9 +1305,9 @@ export async function exportToExcel() {
           const ov = oldA[i] ?? "";
           const nv = newA[i] ?? "";
 
-          if (r.type === 'Added') row.push(nv);
-          else if (r.type === 'Removed') row.push(ov);
-          else row.push(ov === nv ? nv : `${ov} -> ${nv}`);
+          if (r.type === 'Added') row.push(truncateCell(nv));
+          else if (r.type === 'Removed') row.push(truncateCell(ov));
+          else row.push(truncateCell(ov === nv ? nv : `${ov} -> ${nv}`));
         }
 
 
