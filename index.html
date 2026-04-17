@@ -76,6 +76,8 @@
             <button id="saveSess" class="menu-item">Save Session</button>
             <button id="loadSessBtn" class="menu-item">Load Session</button>
             <hr>
+            <button id="rerunReversedBtn" class="menu-item" disabled>Rerun Reversed ⇄</button>
+            <hr>
             <button id="exportXlsx" class="menu-item">Export Excel</button>
             <button id="exportShp" class="menu-item">Export Shapefile</button>
             <!-- Hidden input -->
@@ -223,12 +225,25 @@
       <div class="modal-body">
 
         <h3 style="font-size:14px; margin-bottom:12px;">Select Input Files</h3>
-        <div style="display:grid; gap:16px; margin-bottom:24px;">
+        <div style="display:flex; flex-direction:column; gap:0; margin-bottom:24px;">
           <div style="border: 1px dashed var(--border-medium); padding: 16px; border-radius: 8px; text-align: center;">
             <label for="f1" class="btn">Choose First .inp</label>
             <input id="f1" type="file" accept=".inp,.txt" style="display:none" />
             <div id="f1-name" style="margin-top:8px; font-size:12px; color:var(--text-secondary);">No file selected
             </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px; margin: 8px 0;">
+            <div style="flex:1; height:1px; background:var(--border-light);"></div>
+            <button id="swapFilesBtn" class="icon-btn" title="Swap files"
+              style="width:32px; height:32px; border:1px solid var(--border-medium); border-radius:50%; flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 16V4m0 0L3 8m4-4l4 4"></path>
+                <path d="M17 8v12m0 0l4-4m-4 4l-4-4"></path>
+              </svg>
+            </button>
+            <div style="flex:1; height:1px; background:var(--border-light);"></div>
           </div>
 
           <div style="border: 1px dashed var(--border-medium); padding: 16px; border-radius: 8px; text-align: center;">

@@ -46,6 +46,7 @@ worker.onmessage = (ev) => {
       renderSections(json);
       drawGeometry(json);
       setStatus("Done.");
+      document.getElementById('rerunReversedBtn').disabled = false;
     } catch (e) {
       console.error(e);
       setStatus("Failed to parse result.");
@@ -104,6 +105,7 @@ document.getElementById('runCompareFromModal').addEventListener('click', async (
     "SUBCATCHMENT_AREA": parseFloat(document.getElementById('tol_subcatch_area').value) || 0,
     "SUBCATCHMENT_WIDTH": parseFloat(document.getElementById('tol_subcatch_width').value) || 0,
   };
+  state.LAST.tolerances = tolerances;
 
   state.FILES.f1Name = f1.name;
   state.FILES.f2Name = f2.name;
@@ -131,6 +133,42 @@ document.getElementById('exportShp').addEventListener('click', exportToShapefile
 
 document.getElementById('helpBtn').addEventListener('click', openHelpModal);
 document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+
+document.getElementById('swapFilesBtn').addEventListener('click', () => {
+  const f1Input = document.getElementById('f1');
+  const f2Input = document.getElementById('f2');
+  const f1File = f1Input.files[0];
+  const f2File = f2Input.files[0];
+
+  const dt1 = new DataTransfer();
+  const dt2 = new DataTransfer();
+  if (f2File) dt1.items.add(f2File);
+  if (f1File) dt2.items.add(f1File);
+  f1Input.files = dt1.files;
+  f2Input.files = dt2.files;
+
+  document.getElementById('f1-name').textContent = f2File ? f2File.name : 'No file selected';
+  document.getElementById('f2-name').textContent = f1File ? f1File.name : 'No file selected';
+});
+
+document.getElementById('rerunReversedBtn').addEventListener('click', () => {
+  if (!state.FILES.f1Bytes || !state.FILES.f2Bytes) return;
+
+  const tmpBytes = state.FILES.f1Bytes;
+  const tmpName = state.FILES.f1Name;
+  state.FILES.f1Bytes = state.FILES.f2Bytes;
+  state.FILES.f1Name = state.FILES.f2Name;
+  state.FILES.f2Bytes = tmpBytes;
+  state.FILES.f2Name = tmpName;
+
+  setStatus("Running reversed comparison…");
+  worker.postMessage({
+    type: "compare",
+    file1: state.FILES.f1Bytes,
+    file2: state.FILES.f2Bytes,
+    tolerances: state.LAST.tolerances || {},
+  });
+});
 
 // Expose modal close handlers to onclick attributes in HTML
 window.closeModal = closeModal;
