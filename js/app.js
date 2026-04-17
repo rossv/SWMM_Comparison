@@ -104,6 +104,7 @@ document.getElementById('runCompareFromModal').addEventListener('click', async (
     "CONDUIT_ROUGHNESS": parseFloat(document.getElementById('tol_conduit_roughness').value) || 0,
     "SUBCATCHMENT_AREA": parseFloat(document.getElementById('tol_subcatch_area').value) || 0,
     "SUBCATCHMENT_WIDTH": parseFloat(document.getElementById('tol_subcatch_width').value) || 0,
+    "IGNORE_GEOMETRY": document.getElementById('tol_ignore_geometry').checked,
   };
   state.LAST.tolerances = tolerances;
 
